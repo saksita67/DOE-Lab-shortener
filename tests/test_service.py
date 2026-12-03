@@ -5,33 +5,36 @@
 
 import pytest
 
-# สี่ชื่อนี้ใช้ในข้อ 3-6: เมื่อเขียนเสร็จ ลบ noqa ท้ายสองบรรทัดล่างและคอมเมนต์บรรทัดนี้
-from app.service import InvalidUrlError, LinkNotFoundError  # noqa: F401
-from app.service.links import ALPHABET, CODE_LENGTH  # noqa: F401
+from app.service import InvalidUrlError, LinkNotFoundError
+from app.service.links import ALPHABET, CODE_LENGTH
 
 
-# ตัวอย่างที่เขียนให้แล้ว: test เดียวรันกับข้อมูลหลายชุดด้วย parametrize
 @pytest.mark.parametrize("url", ["http://example.com", "https://example.com/a?b=1"])
 def test_create_accepts_http_and_https(service, url):
-    link = service.create(url)  # Arrange + Act
-    assert link.url == url  # Assert
+    link = service.create(url)
+    assert link.url == url
     assert link.clicks == 0
 
 
-# TODO 3: test_create_rejects_non_http_url
-#   ใช้ parametrize กับ URL ที่ต้องถูกปฏิเสธอย่างน้อย 4 แบบ เช่น "", "example.com",
-#   "ftp://example.com", "javascript:alert(1)"
-#   แล้วตรวจว่าโยน InvalidUrlError ด้วย with pytest.raises(InvalidUrlError, match="..."):
+@pytest.mark.parametrize("url", ["", "example.com", "ftp://example.com", "javascript:alert(1)"])
+def test_create_rejects_non_http_url(service, url):
+    with pytest.raises(InvalidUrlError, match="http:// หรือ https://"):
+        service.create(url)
 
 
-# TODO 4: test_new_code_has_six_allowed_characters
-#   รหัสที่ได้ต้องยาว CODE_LENGTH และทุกตัวอักษรต้องอยู่ใน ALPHABET
+def test_new_code_has_six_allowed_characters(service):
+    code = service._new_code()
+    assert len(code) == CODE_LENGTH
+    assert all(ch in ALPHABET for ch in code)
 
 
-# TODO 5: test_follow_returns_url_and_counts_click
-#   สร้างลิงก์ แล้วเรียก service.follow(code) สองครั้ง
-#   ต้องได้ URL เดิมกลับมา และ service.get(code).clicks ต้องเป็น 2
+def test_follow_returns_url_and_counts_click(service):
+    link = service.create("https://example.com")
+    assert service.follow(link.code) == "https://example.com"
+    assert service.follow(link.code) == "https://example.com"
+    assert service.get(link.code).clicks == 2
 
 
-# TODO 6: test_get_unknown_code_raises
-#   service.get("nope00") ต้องโยน LinkNotFoundError
+def test_get_unknown_code_raises(service):
+    with pytest.raises(LinkNotFoundError):
+        service.get("nope00")
