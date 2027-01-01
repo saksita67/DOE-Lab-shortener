@@ -1,0 +1,13 @@
+*   ad2ec49 (HEAD -> main, origin/main) Merge pull request #9 from saksita67/feat/ci
+|\  
+| * ae98047 (origin/feat/ci) docs: อัปเดต README ส่วน CI ด้วย Jenkins
+| * e9ce363 fix: ลบ import ที่ไม่ได้ใช้ใน config
+| * f19281b feat: เตรียมอ่าน config แบบ JSON
+| * 6ff3a28 fix: เติมปีกกาปิด stages ใน Jenkinsfile
+| * 01ae5df ci: build image และแจ้งผลใน post
+| * f62ac7f ci: รัน pytest พร้อม JUnit report
+| * 80ba500 ci: lint ด้วย ruff ใน container python
+| * c9ab2b3 ci: ตั้ง timeout, pollSCM และ tag ของ image
+| * 0700c1e ci: เพิ่ม job shortener-ci ใน JCasC
+| * 5792416 chore: เพิ่มโครงสำหรับ lab บทที่ 5
+|/  
